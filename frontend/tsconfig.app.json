@@ -1,0 +1,18 @@
+/*
+ * Line 1: Specifies application-specific TypeScript compilation targets and source inclusions.
+ * Line 2: Extends base tsconfig and targets browser execution files in src directory.
+ * Line 3: Serves as the compiler entry definition for building the Angular banking client.
+ */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./dist/out-tsc/app",
+    "types": []
+  },
+  "files": [
+    "src/main.ts"
+  ],
+  "include": [
+    "src/**/*.d.ts"
+  ]
+}

@@ -1,0 +1,10 @@
+# File: frontend/.dockerignore
+# Purpose: Excludes large unnecessary local directories from the Docker build context.
+# Description: Prevents node_modules, dist, and cache folders from slowing down container builds.
+
+node_modules
+dist
+.angular
+.git
+.vscode
+npm-debug.log

@@ -1,0 +1,636 @@
+/*
+ * Line 1: Stylesheet for authentic commercial netbanking login portal and security bulletins.
+ * Line 2: Implements utility navigation, corporate branding header, captcha box, and RBI alerts.
+ * Line 3: Delivers an institutional digital banking visual design meeting compliance standards.
+ */
+
+.bank-portal-container {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: #f4f6f9;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: #212529;
+}
+
+/* Top Utility Navigation Bar */
+.top-utility-bar {
+  background-color: #0b1e36;
+  color: #cbd5e1;
+  font-size: 0.75rem;
+  padding: 6px 0;
+  border-bottom: 1px solid #1e3a5f;
+}
+
+.utility-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.utility-left, .utility-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.utility-left strong, .utility-right strong {
+  color: #ffffff;
+}
+
+.sep {
+  color: #475569;
+}
+
+.security-seal {
+  color: #4ade80;
+  font-weight: 600;
+}
+
+/* Main Bank Header */
+.bank-main-header {
+  background-color: #ffffff;
+  border-bottom: 2px solid #003366;
+  padding: 14px 0;
+}
+
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.bank-emblem {
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.bank-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #003366;
+  margin: 0;
+  letter-spacing: 0.5px;
+}
+
+.bank-tagline {
+  font-size: 0.75rem;
+  color: #64748b;
+  display: block;
+  margin-top: 2px;
+}
+
+.header-support {
+  display: flex;
+  align-items: center;
+}
+
+.support-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  padding: 6px 14px;
+  border-radius: 6px;
+}
+
+.support-icon {
+  font-size: 1.4rem;
+}
+
+.support-item strong {
+  display: block;
+  font-size: 0.8rem;
+  color: #166534;
+}
+
+.support-item small {
+  display: block;
+  font-size: 0.68rem;
+  color: #475569;
+}
+
+/* RBI Advisory Ribbon */
+.rbi-advisory-ribbon {
+  background-color: #fff3cd;
+  border-bottom: 1px solid #ffeeba;
+  padding: 8px 0;
+}
+
+.ribbon-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.advisory-badge {
+  background-color: #dc3545;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 3px;
+  letter-spacing: 0.5px;
+}
+
+.advisory-text {
+  font-size: 0.78rem;
+  color: #856404;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.advisory-text strong {
+  color: #533f03;
+}
+
+/* Main Body Layout */
+.portal-main-body {
+  flex: 1;
+  padding: 28px 0;
+}
+
+.portal-content-grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: 480px 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+@media (max-width: 992px) {
+  .portal-content-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Left Login Panel Card */
+.login-panel-card {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.panel-header-tab {
+  display: flex;
+  border-bottom: 2px solid #003366;
+  background-color: #f8fafc;
+}
+
+.tab-title {
+  padding: 12px 18px;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.tab-title.active {
+  background: #ffffff;
+  color: #003366;
+  border-right: 1px solid #d1d5db;
+  font-weight: 700;
+}
+
+.tab-title.disabled {
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.login-card-content {
+  padding: 26px;
+}
+
+.welcome-heading {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #003366;
+  margin: 0 0 4px 0;
+}
+
+.welcome-sub {
+  font-size: 0.8rem;
+  color: #64748b;
+  margin: 0 0 20px 0;
+}
+
+.bank-error-box {
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bank-error-box p {
+  margin: 0;
+}
+
+/* Form Rows */
+.form-row {
+  margin-bottom: 18px;
+}
+
+.label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.label-row label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.req {
+  color: #dc3545;
+}
+
+.form-help-link {
+  font-size: 0.74rem;
+  color: #0056b3;
+  text-decoration: none;
+}
+
+.form-help-link:hover {
+  text-decoration: underline;
+}
+
+.input-container {
+  position: relative;
+}
+
+.bank-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  color: #1e293b;
+  background-color: #ffffff;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.bank-input:focus {
+  border-color: #003366;
+  box-shadow: 0 0 0 2px rgba(0, 51, 102, 0.15);
+}
+
+.password-container {
+  display: flex;
+}
+
+.password-container input {
+  padding-right: 56px;
+}
+
+.btn-eye {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: #0056b3;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+.virtual-kb-row {
+  margin-top: 6px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: #64748b;
+  cursor: pointer;
+}
+
+/* Captcha Box */
+.captcha-row label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 6px;
+}
+
+.captcha-flex {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.captcha-display-box {
+  background: #e2e8f0;
+  border: 1px solid #94a3b8;
+  border-radius: 4px;
+  padding: 6px 18px;
+  letter-spacing: 6px;
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.captcha-chars {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #0f172a;
+  text-decoration: line-through;
+  display: block;
+}
+
+.btn-refresh-captcha {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-refresh-captcha:hover {
+  background: #dbeafe;
+}
+
+.captcha-input {
+  letter-spacing: 3px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Primary Button */
+.btn-login-primary {
+  width: 100%;
+  padding: 12px;
+  background-color: #003366;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-login-primary:hover {
+  background-color: #002244;
+}
+
+.btn-login-primary:disabled {
+  background-color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* Action Links */
+.bank-action-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #f1f5f9;
+  font-size: 0.78rem;
+}
+
+.bank-action-links a {
+  color: #0056b3;
+  text-decoration: none;
+}
+
+.bank-action-links a:hover {
+  text-decoration: underline;
+}
+
+.link-dot {
+  color: #cbd5e1;
+}
+
+/* Demo Profiles Bar */
+.demo-profiles-bar {
+  margin-top: 20px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 6px;
+  padding: 12px;
+}
+
+.demo-bar-title {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #475569;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.demo-bar-title code {
+  color: #003366;
+}
+
+.demo-pill-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.demo-pill {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #003366;
+  padding: 6px 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+.demo-pill:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+.user3-pill {
+  background: #eff6ff;
+  border-color: #3b82f6;
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+/* Right Section: Official Bank Notices */
+.bank-notices-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.notice-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+}
+
+.highlight-notice {
+  border-left: 4px solid #dc3545;
+}
+
+.notice-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.notice-icon {
+  font-size: 1.25rem;
+}
+
+.notice-title h3 {
+  font-size: 0.95rem;
+  color: #003366;
+  margin: 0;
+  font-weight: 700;
+}
+
+.notice-body p {
+  font-size: 0.8rem;
+  color: #334155;
+  margin: 0 0 10px 0;
+  line-height: 1.45;
+}
+
+.notice-body ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.78rem;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.notice-body li {
+  margin-bottom: 6px;
+}
+
+.numbered-guidelines {
+  list-style: decimal;
+}
+
+.cyber-contact-card {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+.cyber-contact-flex {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cyber-logo {
+  font-size: 1.8rem;
+}
+
+.cyber-contact-flex strong {
+  display: block;
+  font-size: 0.85rem;
+  color: #166534;
+  margin-bottom: 2px;
+}
+
+.cyber-contact-flex p {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #15803d;
+}
+
+/* Official Footer */
+.bank-portal-footer {
+  background-color: #0b1e36;
+  color: #94a3b8;
+  padding: 24px 0;
+  font-size: 0.72rem;
+  border-top: 2px solid #003366;
+}
+
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  text-align: center;
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.footer-links a {
+  color: #cbd5e1;
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  text-decoration: underline;
+  color: #ffffff;
+}
+
+.footer-copy {
+  margin: 0 0 6px 0;
+  color: #cbd5e1;
+}
+
+.footer-tech {
+  margin: 0;
+  color: #64748b;
+}

@@ -1,0 +1,10 @@
+{
+  "_comment_line1": "Why: Configures development proxy for Angular CLI dev server.",
+  "_comment_line2": "What: Forwards all /api HTTP requests to the local Python backend on port 5000.",
+  "_comment_line3": "Role: Enables full frontend-backend integration during local development.",
+  "/api": {
+    "target": "http://localhost:5000",
+    "secure": false,
+    "changeOrigin": true
+  }
+}

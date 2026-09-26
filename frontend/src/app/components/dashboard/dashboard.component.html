@@ -1,0 +1,229 @@
+<!--
+  Line 1: Template view for the banking customer dashboard overview.
+  Line 2: Renders account cards, balance meters, recent transactions, and security alerts.
+  Line 3: Delivers customer onboarding with device selection and adaptive authentication.
+-->
+
+<div class="dashboard-wrapper">
+  <div *ngIf="isLoading" class="loader">Loading your banking dashboard...</div>
+
+  <div *ngIf="errorMessage" class="error-banner">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="!isLoading && dashboardData" class="dashboard-content">
+    <div class="welcome-bar">
+      <div>
+        <h2>Welcome, {{ dashboardData.user.full_name }}</h2>
+        <p class="user-meta">Home City: {{ dashboardData.user.city }} | Mobile: +91 {{ dashboardData.user.phone }} | Coords: ({{ dashboardData.user.home_latitude }}, {{ dashboardData.user.home_longitude }})</p>
+      </div>
+      <a routerLink="/transfer" class="btn-transfer-cta">⚡ Initiate Transfer</a>
+    </div>
+
+    <div class="accounts-grid">
+      <div *ngFor="let acc of dashboardData.accounts" class="account-card">
+        <div class="card-header">
+          <span class="acc-type">{{ acc.account_type }} Account</span>
+          <span class="branch">{{ acc.branch_name }}</span>
+        </div>
+        <div class="acc-number">•••• •••• {{ acc.account_number.slice(-4) }}</div>
+        <div class="balance-label">Available Balance</div>
+        <div class="balance-val">₹{{ acc.available_balance | number:'1.2-2' }}</div>
+        <div class="limit-row">
+          <span class="daily-limit">Daily Limit: ₹{{ acc.daily_limit | number:'1.2-2' }}</span>
+          <button type="button" class="btn-edit-limit" (click)="openLimitModal()">⚙️ Change Limit</button>
+          <button type="button" class="btn-setup-totp" (click)="openAuthenticatorModal('SMARTPHONE')">📱 Security / 2FA</button>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="dashboardData.alerts?.length" class="alerts-section">
+      <h3>🛡️ Security Alerts & Flagged Events</h3>
+      <div *ngFor="let alert of dashboardData.alerts" class="alert-item" [ngClass]="alert.severity.toLowerCase()">
+        <span class="alert-badge">{{ alert.severity }}</span>
+        <div class="alert-body">
+          <strong>{{ alert.alert_type }}</strong>
+          <p>{{ alert.description }}</p>
+          <span class="alert-date">{{ alert.created_at }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="recent-section">
+      <div class="section-title-bar">
+        <h3>Recent Transactions & Assessed Risk</h3>
+        <a routerLink="/history" class="view-all">View All History →</a>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>To Account</th>
+              <th>Amount</th>
+              <th>Type</th>
+              <th>Risk Score</th>
+              <th>Risk Level</th>
+              <th>Auth Method</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let tx of dashboardData.recent_transactions">
+              <td>{{ tx.created_at }}</td>
+              <td>•••• {{ tx.receiver_account.slice(-4) }}</td>
+              <td><strong>₹{{ tx.amount | number:'1.2-2' }}</strong></td>
+              <td>{{ tx.transaction_type }}</td>
+              <td>{{ tx.risk_score }}</td>
+              <td>
+                <span class="badge" [ngClass]="'badge-' + tx.risk_level.toLowerCase()">
+                  {{ tx.risk_level }}
+                </span>
+              </td>
+              <td>{{ tx.auth_method }}</td>
+              <td>
+                <span class="status-tag" [class.status-success]="tx.status === 'SUCCESS'" [class.status-rejected]="tx.status === 'REJECTED'">
+                  {{ tx.status }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- First-Time Login / Security Onboarding Modal -->
+  <div *ngIf="showLimitModal" class="limit-modal-overlay">
+    <div class="limit-modal-card">
+
+      <!-- STEP 1: Set Daily Transfer Limit -->
+      <div *ngIf="onboardingStep === 1">
+        <div class="modal-icon-header">
+          <span class="shield-lg">🛡️</span>
+          <h3>Set Your Daily Transfer Limit</h3>
+          <p class="limit-subtitle">
+            To establish your behavioral security baseline, please define your standard daily spending limit. Exceeding this limit will trigger multi-layer verification.
+          </p>
+        </div>
+
+        <div class="limit-input-box">
+          <label>Desired Daily Limit (₹)</label>
+          <input type="number" [(ngModel)]="customLimitInput" min="1000" step="5000" placeholder="e.g. 25000">
+          <span class="helper-text">If skipped, your limit defaults to ₹10,000.00.</span>
+        </div>
+
+        <div class="limit-modal-actions">
+          <button type="button" class="btn-skip" (click)="skipLimitSetup()" [disabled]="isSavingLimit">
+            Skip (Default ₹10,000)
+          </button>
+          <button type="button" class="btn-save-limit" (click)="saveCustomLimit()" [disabled]="isSavingLimit || !customLimitInput">
+            {{ isSavingLimit ? 'Saving...' : 'Continue to Security Setup →' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Device Selection & 2FA Setup -->
+      <div *ngIf="onboardingStep === 2">
+        <div class="modal-icon-header">
+          <span class="shield-lg">🔐</span>
+          <h3>Security & Device Setup</h3>
+          <p class="limit-subtitle">
+            Configure your secondary verification method for medium-risk transactions. Select your primary mobile device:
+          </p>
+        </div>
+
+        <!-- Device Type Selector -->
+        <div class="device-type-toggle">
+          <button type="button" class="device-tab-btn" [class.active]="deviceType === 'SMARTPHONE'" (click)="selectDeviceType('SMARTPHONE')">
+            📱 Smartphone (Google Authenticator)
+          </button>
+          <button type="button" class="device-tab-btn" [class.active]="deviceType === 'FEATURE_PHONE'" (click)="selectDeviceType('FEATURE_PHONE')">
+            📟 Feature Phone (SMS OTP)
+          </button>
+        </div>
+
+        <!-- 1. SMARTPHONE VIEW -->
+        <div *ngIf="deviceType === 'SMARTPHONE'" class="authenticator-setup-body">
+          <div class="qr-step-box">
+            <p class="step-guide">1. Open <strong>Google Authenticator</strong> on your phone &gt; tap <strong>+ (Add)</strong> &gt; <strong>Scan a QR code</strong>:</p>
+            <div class="qr-display-box" *ngIf="totpSetupData?.qr_code_url">
+              <img [src]="totpSetupData.qr_code_url" alt="Authenticator QR Code" class="onboard-qr-img">
+            </div>
+            <div class="key-manual">
+              <span>Manual Entry Key:</span>
+              <code>{{ totpSetupData?.secret || 'JBSWY3DPEHPK3PXP' }}</code>
+            </div>
+          </div>
+
+          <div class="confirm-code-box">
+            <label>2. Enter 6-digit code shown on your smartphone app:</label>
+            <input type="text" [(ngModel)]="linkTotpCode" maxlength="6" placeholder="000 000" class="input-confirm-totp">
+            <div *ngIf="totpLinkError" class="link-error-msg">{{ totpLinkError }}</div>
+            <div *ngIf="totpLinkSuccess" class="link-success-msg">✅ Google Authenticator verified and linked!</div>
+          </div>
+
+          <div class="limit-modal-actions">
+            <button type="button" class="btn-skip" (click)="closeOnboarding()" [disabled]="isLinkingTotp">
+              Finish Later
+            </button>
+            <button type="button" class="btn-save-limit" (click)="verifyAndLinkAuthenticator()" [disabled]="isLinkingTotp || !linkTotpCode">
+              {{ isLinkingTotp ? 'Verifying...' : 'Verify & Connect Authenticator' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. FEATURE PHONE VIEW -->
+        <div *ngIf="deviceType === 'FEATURE_PHONE'" class="feature-phone-body">
+          <p class="fp-instruction">
+            For basic or feature phone users without smartphone apps, multi-factor verification is conducted via <strong>direct SMS OTP</strong>. Please enter and verify your 10-digit mobile number below.
+          </p>
+
+          <div class="fp-input-group">
+            <label>10-Digit Mobile Number:</label>
+            <div class="fp-phone-row">
+              <span class="fp-prefix">+91</span>
+              <input type="text" [(ngModel)]="phoneInput" maxlength="10" placeholder="e.g. 9876543210" class="fp-phone-input" [disabled]="phoneOtpSuccess">
+              <button type="button" class="fp-btn-send" (click)="sendFeaturePhoneOtp()" [disabled]="isSendingPhoneOtp || phoneOtpSuccess || !phoneInput || phoneInput.length !== 10">
+                {{ isSendingPhoneOtp ? 'Sending...' : (phoneOtpSent ? 'Resend OTP' : 'Send Verification OTP') }}
+              </button>
+            </div>
+          </div>
+
+          <div *ngIf="phoneOtpSent && !phoneOtpSuccess" class="fp-otp-box">
+            <!-- Carrier Live Notification Box -->
+            <div class="carrier-notification-box" *ngIf="currentDispatchedOtp">
+              <div class="carrier-notif-header">
+                <span>📲 Carrier SMS Dispatch (+91 {{ phoneInput }})</span>
+                <button type="button" class="btn-autofill-sm" (click)="autoFillPhoneOtp()">⚡ Auto-Fill Code</button>
+              </div>
+              <p class="carrier-text">"TranSecure Verification: Your OTP is <strong>{{ currentDispatchedOtp }}</strong>. Valid for 5 minutes."</p>
+              <small *ngIf="fast2smsNotice" class="carrier-warning">
+                ⚠️ Gateway Status: {{ fast2smsNotice }}
+              </small>
+            </div>
+
+            <label style="margin-top: 10px;">Enter 6-Digit OTP received on your mobile:</label>
+            <input type="text" [(ngModel)]="phoneOtpCode" maxlength="6" placeholder="000 000" class="fp-otp-input">
+            <p class="helper-text">OTP is valid for 5 minutes.</p>
+          </div>
+
+          <div *ngIf="phoneError" class="link-error-msg">{{ phoneError }}</div>
+          <div *ngIf="phoneSuccessMsg" class="link-success-msg">✅ {{ phoneSuccessMsg }}</div>
+
+          <div class="limit-modal-actions" style="margin-top: 16px;">
+            <button type="button" class="btn-skip" (click)="closeOnboarding()" [disabled]="isVerifyingPhoneOtp">
+              Cancel
+            </button>
+            <button *ngIf="phoneOtpSent" type="button" class="btn-save-limit" (click)="verifyFeaturePhoneOtp()" [disabled]="isVerifyingPhoneOtp || !phoneOtpCode || phoneOtpCode.length !== 6">
+              {{ isVerifyingPhoneOtp ? 'Verifying...' : 'Verify & Save Mobile Number' }}
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>

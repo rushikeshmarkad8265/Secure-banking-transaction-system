@@ -1,0 +1,284 @@
+<!--
+  Line 1: Template view for the retail internet banking login portal and security notices.
+  Line 2: Renders customer ID input, IPIN, security captcha, demo testing bar, and RBI guidelines.
+  Line 3: Delivers an authentic commercial retail internet banking authentication interface.
+-->
+
+<div class="bank-portal-container">
+  <!-- Top Utility Bar (Real Bank Style) -->
+  <div class="top-utility-bar">
+    <div class="utility-inner">
+      <div class="utility-left">
+        <span>Toll Free: <strong>1800 202 2020</strong> / <strong>1800 111 222</strong></span>
+        <span class="sep">|</span>
+        <span>Customer Care</span>
+        <span class="sep">|</span>
+        <span>Branch &amp; ATM Locator</span>
+      </div>
+      <div class="utility-right">
+        <span>Language: <strong>English</strong></span>
+        <span class="sep">|</span>
+        <span class="security-seal">🔒 256-Bit SSL Encrypted</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Primary Bank Header -->
+  <header class="bank-main-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="bank-emblem">🏛️</div>
+        <div class="brand-text">
+          <h1 class="bank-title">TRANSECURE BANK</h1>
+          <span class="bank-tagline">We Understand Your Financial Security | India's Premier Digital Bank</span>
+        </div>
+      </div>
+      <div class="header-support">
+        <div class="support-item">
+          <span class="support-icon">🛡️</span>
+          <div>
+            <strong>Verified Secure Portal</strong>
+            <small>RBI Digital Security Standard</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- National Cyber Security Advisory Ribbon -->
+  <div class="rbi-advisory-ribbon">
+    <div class="ribbon-inner">
+      <span class="advisory-badge">CAUTION</span>
+      <p class="advisory-text">
+        <strong>RBI Advisory:</strong> Never share your NetBanking Password, IPIN, OTP, or Card CVV with anyone. TranSecure Bank never asks for confidential credentials via phone call, SMS, or email. Report cyber fraud immediately at <strong>1930</strong> or <strong>cybercrime.gov.in</strong>.
+      </p>
+    </div>
+  </div>
+
+  <!-- Main Body Content: Two-Column Corporate Banking Layout -->
+  <main class="portal-main-body">
+    <div class="portal-content-grid">
+      
+      <!-- LEFT SECTION: Authentic Banking Login Form Card -->
+      <section class="login-panel-card">
+        <div class="panel-header-tab">
+          <div class="tab-title active">
+            <span>👤</span>
+            <strong>Retail Internet Banking</strong>
+          </div>
+          <div class="tab-title disabled">
+            <span>🏢</span>
+            <span>Corporate Banking</span>
+          </div>
+        </div>
+
+        <div class="login-card-content">
+          <h2 class="welcome-heading">Welcome to NetBanking</h2>
+          <p class="welcome-sub">Enter your confidential credentials to access your accounts</p>
+
+          <form (ngSubmit)="onSubmit()" class="netbanking-form">
+            <div *ngIf="errorMessage" class="bank-error-box">
+              <span class="error-icon">⚠️</span>
+              <p>{{ errorMessage }}</p>
+            </div>
+
+            <!-- Customer ID Field -->
+            <div class="form-row">
+              <div class="label-row">
+                <label for="username">Customer ID / User ID <span class="req">*</span></label>
+                <a href="javascript:void(0)" class="form-help-link">Forgot Customer ID?</a>
+              </div>
+              <div class="input-container">
+                <input
+                  type="text"
+                  id="username"
+                  [(ngModel)]="username"
+                  name="username"
+                  required
+                  placeholder="Enter Customer ID"
+                  autocomplete="off"
+                  class="bank-input"
+                >
+              </div>
+            </div>
+
+            <!-- Password / IPIN Field -->
+            <div class="form-row">
+              <div class="label-row">
+                <label for="password">Password / IPIN <span class="req">*</span></label>
+                <a href="javascript:void(0)" class="form-help-link">Forgot IPIN?</a>
+              </div>
+              <div class="input-container password-container">
+                <input
+                  [type]="showPassword ? 'text' : 'password'"
+                  id="password"
+                  [(ngModel)]="password"
+                  name="password"
+                  required
+                  placeholder="Enter Password / IPIN"
+                  autocomplete="off"
+                  class="bank-input"
+                >
+                <button type="button" class="btn-eye" (click)="togglePassword()" title="Toggle password visibility">
+                  {{ showPassword ? 'Hide' : 'Show' }}
+                </button>
+              </div>
+              <div class="virtual-kb-row">
+                <label class="checkbox-label">
+                  <input type="checkbox" [(ngModel)]="useVirtualKeyboard" name="useVirtualKeyboard">
+                  <span>Use Virtual Keyboard for enhanced keystroke security</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Security Captcha Verification (Standard Banking Feature) -->
+            <div class="form-row captcha-row">
+              <label>Security Verification Code <span class="req">*</span></label>
+              <div class="captcha-flex">
+                <div class="captcha-display-box" title="Security Captcha">
+                  <span class="captcha-chars">{{ captchaCode }}</span>
+                  <div class="captcha-noise-lines"></div>
+                </div>
+                <button type="button" class="btn-refresh-captcha" (click)="refreshCaptcha()" title="Refresh Captcha">
+                  ⟳ Refresh
+                </button>
+              </div>
+              <input
+                type="text"
+                [(ngModel)]="captchaInput"
+                name="captchaInput"
+                required
+                placeholder="Enter the 5 characters shown above"
+                maxlength="5"
+                class="bank-input captcha-input"
+                autocomplete="off"
+              >
+            </div>
+
+            <!-- Login Submit Action -->
+            <div class="form-actions">
+              <button type="submit" class="btn-login-primary" [disabled]="isLoading">
+                {{ isLoading ? 'VERIFYING CREDENTIALS...' : 'LOGIN' }}
+              </button>
+            </div>
+
+            <!-- Helpful Action Links -->
+            <div class="bank-action-links">
+              <a href="javascript:void(0)">Register for NetBanking</a>
+              <span class="link-dot">•</span>
+              <a href="javascript:void(0)">Enable / Disable NetBanking</a>
+              <span class="link-dot">•</span>
+              <a href="javascript:void(0)">Security FAQ</a>
+            </div>
+
+            <!-- Demo Profiles Bar (For Evaluators & Teammates) -->
+            <div class="demo-profiles-bar">
+              <span class="demo-bar-title">DEMO TEST ACCOUNTS (Password: <code>password123</code>):</span>
+              <div class="demo-pill-group">
+                <button type="button" class="demo-pill user3-pill" (click)="quickFill('user3')">
+                  ⭐ user3 (+91 7558469298)
+                </button>
+                <button type="button" class="demo-pill" (click)="quickFill('rahul')">
+                  Rahul (+91 8265082322)
+                </button>
+                <button type="button" class="demo-pill" (click)="quickFill('user1')">
+                  user1 (Dataset)
+                </button>
+                <button type="button" class="demo-pill" (click)="quickFill('user2')">
+                  user2 (Dataset)
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- RIGHT SECTION: Official Bank Notices & Phishing Alerts (Real Bank Style) -->
+      <section class="bank-notices-panel">
+        
+        <!-- Notice 1: Phishing Advisory -->
+        <div class="notice-card highlight-notice">
+          <div class="notice-title">
+            <span class="notice-icon">🚨</span>
+            <h3>Caution Against Phishing &amp; Fraudulent Communications</h3>
+          </div>
+          <div class="notice-body">
+            <p>
+              Please be vigilant against fraudulent messages claiming to update your <strong>PAN card, KYC details, or electricity bill</strong> by asking you to click unknown links or install applications.
+            </p>
+            <ul>
+              <li>TranSecure Bank staff will <strong>never call or SMS</strong> requesting your OTP, CVV, PIN, or NetBanking password.</li>
+              <li>Never install screen-sharing software (such as <strong>AnyDesk, TeamViewer, or RustDesk</strong>) at the advice of unverified callers.</li>
+              <li>Always check that the website URL strictly reads <code>https://</code> with the verified domain.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Notice 2: Safe Banking Protocols -->
+        <div class="notice-card">
+          <div class="notice-title">
+            <span class="notice-icon">🛡️</span>
+            <h3>Safe Digital Banking Guidelines</h3>
+          </div>
+          <div class="notice-body">
+            <ul class="numbered-guidelines">
+              <li>
+                <strong>Keep Mobile Number Updated:</strong> Ensure your 10-digit mobile number is registered to receive instant SMS alerts for all transactions.
+              </li>
+              <li>
+                <strong>Avoid Public Networks:</strong> Do not access NetBanking from cyber cafés, airport terminals, or public Wi-Fi networks.
+              </li>
+              <li>
+                <strong>Change Password Regularly:</strong> Create strong passwords containing uppercase, lowercase, numbers, and symbols. Change your IPIN every 90 days.
+              </li>
+              <li>
+                <strong>Always Use Official Logout:</strong> Always click the "Logout" button after finishing your session and close all browser windows.
+              </li>
+              <li>
+                <strong>Session Timeout:</strong> For security, internet banking sessions terminate automatically after <strong>5 minutes of inactivity</strong>.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Notice 3: National Cyber Crime Cell Contact -->
+        <div class="notice-card cyber-contact-card">
+          <div class="cyber-contact-flex">
+            <div class="cyber-logo">📞</div>
+            <div>
+              <strong>National Cyber Crime Reporting Helpline</strong>
+              <p>In case of financial cyber fraud, immediately dial <strong>1930</strong> or register a complaint at <strong>www.cybercrime.gov.in</strong>.</p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Official Bank Footer (Real Bank Style) -->
+  <footer class="bank-portal-footer">
+    <div class="footer-inner">
+      <div class="footer-links">
+        <a href="javascript:void(0)">Privacy Policy</a>
+        <span>|</span>
+        <a href="javascript:void(0)">Terms &amp; Conditions</a>
+        <span>|</span>
+        <a href="javascript:void(0)">Fair Practices Code</a>
+        <span>|</span>
+        <a href="javascript:void(0)">Customer Grievance Redressal</a>
+        <span>|</span>
+        <a href="javascript:void(0)">Do Not Call Registry</a>
+        <span>|</span>
+        <a href="javascript:void(0)">RBI Kehta Hai</a>
+      </div>
+      <p class="footer-copy">
+        © 2026 TranSecure Bank Limited. CIN: L65110MH1994PLC080618. Regulated by Reserve Bank of India (RBI). All rights reserved.
+      </p>
+      <p class="footer-tech">
+        Security Standard: ISO/IEC 27001:2022 Certified • 256-Bit TLS Encryption • Best viewed in Chrome 100+, Edge, Firefox.
+      </p>
+    </div>
+  </footer>
+</div>

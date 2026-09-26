@@ -1,0 +1,64 @@
+<!--
+  Line 1: Template view for auditing historical transactions and risk classifications.
+  Line 2: Renders a filterable table of transactions with feature metrics and approval badges.
+  Line 3: Supports transparent verification of multi-layer authentication outcomes.
+-->
+
+<div class="history-wrapper">
+  <div class="history-card">
+    <div class="history-header">
+      <div>
+        <h2>📜 Transaction Audit & Risk Log</h2>
+        <p>Comprehensive transaction history with contextual risk scores and authentication factors.</p>
+      </div>
+      <a routerLink="/dashboard" class="btn-back">← Back to Dashboard</a>
+    </div>
+
+    <div *ngIf="isLoading" class="loader">Loading transaction history...</div>
+
+    <div *ngIf="!isLoading" class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Tx ID</th>
+            <th>Date & Time</th>
+            <th>Sender</th>
+            <th>Receiver</th>
+            <th>Amount</th>
+            <th>Channel</th>
+            <th>City</th>
+            <th>Device</th>
+            <th>Risk Score</th>
+            <th>Risk Tier</th>
+            <th>Auth Method</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let tx of transactions">
+            <td>#{{ tx.transaction_id }}</td>
+            <td>{{ tx.created_at }}</td>
+            <td>•••• {{ tx.sender_account.slice(-4) }}</td>
+            <td>•••• {{ tx.receiver_account.slice(-4) }}</td>
+            <td><strong>₹{{ tx.amount | number:'1.2-2' }}</strong></td>
+            <td>{{ tx.transaction_type }}</td>
+            <td>{{ tx.location_city }}</td>
+            <td><code class="dev-tag">{{ tx.device_identifier }}</code></td>
+            <td>{{ tx.risk_score }}</td>
+            <td>
+              <span class="badge" [ngClass]="'badge-' + tx.risk_level.toLowerCase()">
+                {{ tx.risk_level }}
+              </span>
+            </td>
+            <td>{{ tx.auth_method }}</td>
+            <td>
+              <span class="status-tag" [class.status-success]="tx.status === 'SUCCESS'" [class.status-rejected]="tx.status === 'REJECTED'">
+                {{ tx.status }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

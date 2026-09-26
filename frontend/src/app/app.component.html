@@ -1,0 +1,32 @@
+<!--
+  Line 1: Main shell layout template containing the banking navigation bar and router outlet.
+  Line 2: Renders bank brand logo, active navigation links, user session pill, and view container.
+  Line 3: Houses the global digital banking user interface framework.
+-->
+
+<div class="app-layout">
+  <nav class="navbar">
+    <div class="nav-container">
+      <a [routerLink]="auth.isLoggedIn() ? '/dashboard' : '/login'" class="brand">
+        <span class="logo-mark">🏛️</span>
+        <span class="brand-text">TranSecure Bank</span>
+      </a>
+
+      <div *ngIf="showNavLinks" class="nav-links">
+        <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+        <a routerLink="/transfer" routerLinkActive="active">Transfer</a>
+        <a routerLink="/history" routerLinkActive="active">Audit History</a>
+
+        <div class="user-pill">
+          <span class="user-avatar">👤</span>
+          <span class="user-name">{{ auth.currentUser()?.full_name || auth.currentUser()?.username }}</span>
+          <button type="button" class="btn-logout" (click)="logout()">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

@@ -1,0 +1,13 @@
+# File: backend/.dockerignore
+# Purpose: Excludes local cache and temporary files from the backend Docker build context.
+# Description: Prevents __pycache__, virtual environments, and log files from inflating build size.
+
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+.venv
+venv
+env
+.git

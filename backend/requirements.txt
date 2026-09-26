@@ -1,0 +1,17 @@
+# File: backend/requirements.txt
+# Purpose: Lists Python backend dependencies for local and Docker execution.
+# Description: Specifies packages including Flask, SQLAlchemy, PyMySQL, PyJWT, scikit-learn, and pyotp.
+
+Flask==3.0.3
+Flask-Cors==4.0.1
+Flask-SQLAlchemy==3.1.1
+Flask-JWT-Extended==4.6.0
+PyMySQL==1.1.0
+cryptography==42.0.8
+bcrypt==4.1.3
+scikit-learn==1.4.2
+joblib==1.4.0
+numpy==1.26.4
+pandas==2.2.2
+pyotp==2.9.0
+python-dotenv==1.0.1

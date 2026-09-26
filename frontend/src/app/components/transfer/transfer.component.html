@@ -1,0 +1,94 @@
+<!--
+  Line 1: Template view for initiating banking transfers with contextual parameter simulators.
+  Line 2: Renders transfer input form, test scenario presets, and embeds adaptive verification modal.
+  Line 3: Provides user interaction for testing adaptive risk tiers across digital banking contexts.
+-->
+
+<div class="transfer-wrapper">
+  <div class="transfer-card">
+    <div class="card-header">
+      <h2>🚀 Secure Fund Transfer</h2>
+      <p>Initiate transactions with real-time AI/ML risk assessment & adaptive multi-layer verification.</p>
+    </div>
+
+    <div class="scenario-bar">
+      <span>Quick Test Scenarios:</span>
+      <button type="button" class="btn-scenario low" (click)="setScenario('low')">🟢 Low Risk (PIN)</button>
+      <button type="button" class="btn-scenario med" (click)="setScenario('med')">🟡 Medium Risk (TOTP/USSD)</button>
+      <button type="button" class="btn-scenario high" (click)="setScenario('high')">🔴 High Risk (Hardware Token)</button>
+    </div>
+
+    <form (ngSubmit)="initiate()" class="transfer-form">
+      <div *ngIf="errorMessage" class="error-msg">{{ errorMessage }}</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>From Account</label>
+          <select [(ngModel)]="selectedAccount" name="senderAccount" required>
+            <option *ngFor="let acc of accounts" [value]="acc.account_number">
+              {{ acc.account_number }} (Bal: ₹{{ acc.available_balance | number:'1.2-2' }})
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Beneficiary Account Number</label>
+          <input type="text" [(ngModel)]="receiverAccount" name="receiverAccount" required placeholder="Enter receiver account">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Amount (₹)</label>
+          <input type="number" [(ngModel)]="amount" name="amount" min="1" required>
+        </div>
+
+        <div class="form-group">
+          <label>Transaction Channel / Type</label>
+          <select [(ngModel)]="transactionType" name="transactionType">
+            <option value="UPI">UPI (Low Type Risk: 0.10)</option>
+            <option value="INTERNAL">Internal Bank Transfer (0.15)</option>
+            <option value="CARD">Card Payment (0.30)</option>
+            <option value="NEFT">NEFT (0.50)</option>
+            <option value="RTGS">RTGS (High Type Risk: 0.80)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="context-box">
+        <h4>📍 Contextual & Behavioral Features Simulation (From Research Paper)</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Current Geolocation (Haversine Distance)</label>
+            <select [ngModel]="locationCity" (ngModelChange)="onLocationChange($event)" name="locCity">
+              <option value="Pune">Pune (Home City - 0 km deviation)</option>
+              <option value="Mumbai">Mumbai (~120 km deviation)</option>
+              <option value="Delhi">Delhi (~1,170 km deviation)</option>
+              <option value="London">London (International - Extreme)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Device Identity</label>
+            <select [(ngModel)]="deviceIdentifier" name="deviceIdent">
+              <option value="DEV-RAHUL-LAPTOP">Rahul Windows Laptop (Trusted - 0.00)</option>
+              <option value="DEV-RAHUL-MOBILE">Rahul Mobile Phone (Trusted - 0.00)</option>
+              <option value="DEV-UNRECOGNIZED-X">New / Unknown Device (Anomaly - 1.00)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-initiate" [disabled]="isLoading">
+        {{ isLoading ? 'Calculating Risk & Evaluating Model...' : 'Assess Risk & Transfer Funds' }}
+      </button>
+    </form>
+  </div>
+</div>
+
+<app-verification-modal
+  *ngIf="showModal"
+  [riskData]="riskResult"
+  (verified)="onModalComplete($event)"
+  (cancelled)="onModalClose()">
+</app-verification-modal>

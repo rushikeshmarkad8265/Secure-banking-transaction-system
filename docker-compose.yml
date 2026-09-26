@@ -1,0 +1,61 @@
+# File: docker-compose.yml
+# Purpose: Orchestrates MySQL database, Python backend, and Angular frontend containers.
+# Description: Defines networking, environment variables, healthchecks, and volume persistence.
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: risk-banking-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: banking_system
+    ports:
+      - "3309:3306"
+    volumes:
+      - mysql_banking_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: risk-banking-backend
+    restart: always
+    environment:
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: banking_system
+      DB_PORT: 3306
+      PORT: 5000
+      FAST2SMS_API_KEY: 4oBSJkmPl9vKnOf8s60WxGcAHdTMUL1z5Irq3XZCYueipD7RQEdhuIXrUby4SnisH7fOKLPcCmjJgqxF
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_FROM_PHONE: ${TWILIO_FROM_PHONE:-}
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./database:/app/database
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: risk-banking-frontend
+    restart: always
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+
+volumes:
+  mysql_banking_data:
