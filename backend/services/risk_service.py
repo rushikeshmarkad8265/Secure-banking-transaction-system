@@ -38,13 +38,13 @@ def evaluate_transaction_risk(amount, user_home_coords, current_coords, device_t
     limit_val = float(daily_limit) if daily_limit and float(daily_limit) > 0 else 10000.0
 
     # 1. Amount Anomaly (A) - Configured limit serves as behavioral baseline from research paper
-    if amount_val >= 100000:
+    if amount_val > 100000:
         a = 1.0
     elif amount_val > limit_val:
-        excess_ratio = (amount_val - limit_val) / max(limit_val, 1.0)
-        a = min(0.75 + min(excess_ratio * 0.15, 0.25), 1.0)
+        excess_ratio = (amount_val - limit_val) / max(100000.0 - limit_val, 1.0)
+        a = round(0.50 + (0.40 * min(excess_ratio, 1.0)), 4)
     else:
-        a = round(min((amount_val / limit_val) * 0.25, 0.25), 4)
+        a = round((amount_val / max(limit_val, 1.0)) * 0.25, 4)
 
     # 2. Location Deviation (L)
     dist_km = calculate_haversine_distance(
@@ -93,7 +93,7 @@ def evaluate_transaction_risk(amount, user_home_coords, current_coords, device_t
         4
     )
 
-    if float(amount) >= 100000 or risk_score >= 0.60:
+    if float(amount) > 100000 or risk_score >= 0.60:
         risk_level = "High"
         required_auth = "HARDWARE_TOKEN"
     elif risk_score < 0.30:
@@ -104,7 +104,7 @@ def evaluate_transaction_risk(amount, user_home_coords, current_coords, device_t
         required_auth = "TOTP_OR_USSD"
 
     ml_classified = risk_level
-    if float(amount) >= 100000:
+    if float(amount) > 100000:
         ml_classified = "High"
     elif rf_model is not None:
         try:

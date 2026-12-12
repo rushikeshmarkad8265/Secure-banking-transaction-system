@@ -8,6 +8,7 @@ import { Component, Input, Output, EventEmitter, OnInit, inject } from '@angular
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
+import { WebAuthnService } from '../../services/webauthn.service';
 
 @Component({
   selector: 'app-verification-modal',
@@ -18,6 +19,7 @@ import { ApiService } from '../../services/api.service';
 })
 export class VerificationModalComponent implements OnInit {
   private api = inject(ApiService);
+  private webauthn = inject(WebAuthnService);
 
   @Input() riskData: any;
   @Output() verified = new EventEmitter<any>();
@@ -33,9 +35,62 @@ export class VerificationModalComponent implements OnInit {
   showGoogleAuthQr = false;
   totpSetupData: any = null;
 
+  // Windows Hello / Hardware Token State
+  windowsHelloEnrolled = false;
+  windowsHelloStatusChecked = false;
+  showManualTokenInput = false;
+  isWindowsHelloSupported = false;
+  isPairingToken = false;
+  pairSuccessMsg = '';
+
   ngOnInit(): void {
+    this.isWindowsHelloSupported = this.webauthn.isWebAuthnSupported();
     if (this.riskData?.required_auth_type === 'TOTP_OR_USSD') {
       this.authMethodTab = 'SMS_OTP';
+    } else if (this.riskData?.required_auth_type === 'HARDWARE_TOKEN') {
+      this.checkWindowsHelloStatus();
+    }
+  }
+
+  pairEsp32Token(): void {
+    this.isPairingToken = true;
+    this.errorMessage = '';
+    this.pairSuccessMsg = '';
+    this.api.pairHardwareToken('HW-TOKEN-9081').subscribe({
+      next: (res) => {
+        this.isPairingToken = false;
+        this.riskData.hardware_token_id = res.hardware_token_id || 'HW-TOKEN-9081';
+        this.pairSuccessMsg = res.message || 'ESP32 Hardware Token HW-TOKEN-9081 paired to this account!';
+      },
+      error: (err) => {
+        this.isPairingToken = false;
+        this.errorMessage = err.error?.error || 'Failed to pair hardware token.';
+      }
+    });
+  }
+
+  checkWindowsHelloStatus(): void {
+    this.api.getWebAuthnStatus().subscribe({
+      next: (status) => {
+        this.windowsHelloEnrolled = !!status.is_enrolled;
+        this.windowsHelloStatusChecked = true;
+      },
+      error: () => {
+        this.windowsHelloStatusChecked = true;
+      }
+    });
+  }
+
+  async authenticateWithWindowsHello(): Promise<void> {
+    this.errorMessage = '';
+    this.isVerifying = true;
+    try {
+      const res = await this.webauthn.authenticateWindowsHello(this.riskData.transfer_token);
+      this.isVerifying = false;
+      this.verified.emit(res);
+    } catch (err: any) {
+      this.isVerifying = false;
+      this.errorMessage = err.message || err.error?.error || "Windows Hello biometric authentication was cancelled or timed out.";
     }
   }
 

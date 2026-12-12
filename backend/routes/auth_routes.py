@@ -5,7 +5,7 @@
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
 from models.db_models import User, OnlineBankingCredential, Account, Device
-from services.auth_service import check_password
+from services.auth_service import check_password, get_current_credential
 
 auth_bp = Blueprint("auth_bp", __name__, url_prefix="/api/auth")
 
@@ -29,7 +29,13 @@ def login():
     accounts = Account.query.filter_by(user_id=user.user_id).all()
     devices = Device.query.filter_by(user_id=user.user_id).all()
 
-    token = create_access_token(identity=str(user.user_id))
+    token = create_access_token(
+        identity=str(user.user_id),
+        additional_claims={
+            "credential_id": cred.credential_id,
+            "username": cred.username
+        }
+    )
 
     return jsonify({
         "message": "Login successful",
@@ -44,7 +50,9 @@ def login():
             "home_latitude": float(user.home_latitude),
             "home_longitude": float(user.home_longitude),
             "totp_secret": cred.totp_secret,
-            "hardware_token_id": cred.hardware_token_id
+            "hardware_token_id": cred.hardware_token_id,
+            "is_pin_set": bool(getattr(cred, "is_pin_set", False)),
+            "needs_pin_setup": not bool(getattr(cred, "is_pin_set", False))
         },
         "accounts": [{
             "account_number": acc.account_number,
@@ -68,7 +76,7 @@ def get_current_user():
     if not user:
         return jsonify({"error": "User not found"}), 404
 
-    cred = OnlineBankingCredential.query.filter_by(user_id=user.user_id).first()
+    cred = get_current_credential(user.user_id)
     return jsonify({
         "user_id": user.user_id,
         "username": cred.username if cred else "",

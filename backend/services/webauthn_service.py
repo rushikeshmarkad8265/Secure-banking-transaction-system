@@ -1,0 +1,164 @@
+# File: backend/services/webauthn_service.py
+# Purpose: Manages FIDO2/WebAuthn Windows Hello biometric and hardware token authentication.
+# Description: Generates challenges, registers authenticators, and validates transaction assertions.
+
+import os
+import json
+from datetime import datetime
+import webauthn
+from webauthn.helpers.structs import (
+    AuthenticatorAttachment,
+    AuthenticatorSelectionCriteria,
+    UserVerificationRequirement,
+    ResidentKeyRequirement,
+    PublicKeyCredentialDescriptor,
+    PublicKeyCredentialType
+)
+from webauthn.helpers import bytes_to_base64url, base64url_to_bytes
+from models.db_models import db, WebAuthnCredential
+
+# In-memory challenge store: { "reg_<user_id>": bytes, "auth_<user_id>": bytes }
+ACTIVE_CHALLENGES = {}
+
+def get_allowed_origins(request_origin: str = None) -> list:
+    """Returns valid allowed origins for local and network testing."""
+    origins = [
+        "http://localhost:4200",
+        "http://127.0.0.1:4200",
+        "http://localhost:5000",
+        "http://127.0.0.1:5000"
+    ]
+    if request_origin and request_origin not in origins:
+        origins.append(request_origin)
+    return origins
+
+def get_clean_rp_id(host: str) -> str:
+    """Extracts domain or IP for Relying Party ID."""
+    if not host:
+        return "localhost"
+    return host.split(":")[0]
+
+def generate_webauthn_reg_options(user_id: int, username: str, email: str, host: str):
+    """Generates WebAuthn registration options targeting Windows Hello / Platform TPM."""
+    rp_id = get_clean_rp_id(host)
+    user_handle = str(user_id).encode("utf-8")
+    user_display = email or username or f"user_{user_id}"
+
+    options = webauthn.generate_registration_options(
+        rp_id=rp_id,
+        rp_name="TranSecure Digital Banking",
+        user_id=user_handle,
+        user_name=username or user_display,
+        user_display_name=user_display,
+        authenticator_selection=AuthenticatorSelectionCriteria(
+            authenticator_attachment=AuthenticatorAttachment.PLATFORM,  # Directs browser to Windows Hello
+            user_verification=UserVerificationRequirement.REQUIRED,     # Demands PIN / Biometric verification
+            resident_key=ResidentKeyRequirement.PREFERRED
+        )
+    )
+
+    ACTIVE_CHALLENGES[f"reg_{user_id}"] = options.challenge
+    return json.loads(webauthn.options_to_json(options))
+
+def verify_webauthn_registration(user_id: int, credential_payload: dict, host: str, origin: str):
+    """Verifies Windows Hello registration attestation and persists credentials to database."""
+    challenge = ACTIVE_CHALLENGES.pop(f"reg_{user_id}", None)
+    if not challenge:
+        raise ValueError("Registration challenge expired or missing. Please try again.")
+
+    rp_id = get_clean_rp_id(host)
+    origins = get_allowed_origins(origin)
+
+    verified_reg = webauthn.verify_registration_response(
+        credential=credential_payload,
+        expected_challenge=challenge,
+        expected_rp_id=rp_id,
+        expected_origin=origins,
+        require_user_verification=True
+    )
+
+    cred_id_str = bytes_to_base64url(verified_reg.credential_id)
+    pub_key_str = bytes_to_base64url(verified_reg.credential_public_key)
+
+    # Check if this user already registered a Windows Hello key, update or insert
+    existing = WebAuthnCredential.query.filter_by(user_id=user_id).first()
+    if existing:
+        existing.credential_id = cred_id_str
+        existing.public_key = pub_key_str
+        existing.sign_count = verified_reg.sign_count
+        existing.created_at = datetime.utcnow()
+    else:
+        new_cred = WebAuthnCredential(
+            user_id=user_id,
+            credential_id=cred_id_str,
+            public_key=pub_key_str,
+            sign_count=verified_reg.sign_count,
+            device_name="Windows Hello Hardware Authenticator"
+        )
+        db.session.add(new_cred)
+
+    db.session.commit()
+    return {
+        "success": True,
+        "credential_id": cred_id_str,
+        "device_name": "Windows Hello Hardware Authenticator"
+    }
+
+def generate_webauthn_auth_options(user_id: int, host: str):
+    """Generates WebAuthn authentication options targeting user's enrolled Windows Hello key."""
+    creds = WebAuthnCredential.query.filter_by(user_id=user_id).all()
+    if not creds:
+        return None
+
+    rp_id = get_clean_rp_id(host)
+    allow_credentials = [
+        PublicKeyCredentialDescriptor(
+            id=base64url_to_bytes(c.credential_id),
+            type=PublicKeyCredentialType.PUBLIC_KEY
+        )
+        for c in creds
+    ]
+
+    options = webauthn.generate_authentication_options(
+        rp_id=rp_id,
+        allow_credentials=allow_credentials,
+        user_verification=UserVerificationRequirement.REQUIRED
+    )
+
+    ACTIVE_CHALLENGES[f"auth_{user_id}"] = options.challenge
+    return json.loads(webauthn.options_to_json(options))
+
+def verify_webauthn_assertion(user_id: int, credential_payload: dict, host: str, origin: str):
+    """Validates the cryptographic signature generated by Windows Hello."""
+    challenge = ACTIVE_CHALLENGES.pop(f"auth_{user_id}", None)
+    if not challenge:
+        raise ValueError("Authentication challenge expired or missing. Please try again.")
+
+    cred_id_input = credential_payload.get("id")
+    stored_cred = WebAuthnCredential.query.filter_by(user_id=user_id, credential_id=cred_id_input).first()
+    if not stored_cred:
+        # Fallback to the user's primary credential if ID format varies slightly
+        stored_cred = WebAuthnCredential.query.filter_by(user_id=user_id).first()
+        if not stored_cred:
+            raise ValueError("No matching registered Windows Hello credential found for this user.")
+
+    rp_id = get_clean_rp_id(host)
+    origins = get_allowed_origins(origin)
+
+    verified_auth = webauthn.verify_authentication_response(
+        credential=credential_payload,
+        expected_challenge=challenge,
+        expected_rp_id=rp_id,
+        expected_origin=origins,
+        credential_public_key=base64url_to_bytes(stored_cred.public_key),
+        credential_current_sign_count=stored_cred.sign_count,
+        require_user_verification=True
+    )
+
+    stored_cred.sign_count = verified_auth.new_sign_count
+    db.session.commit()
+
+    return {
+        "success": True,
+        "sign_count": verified_auth.new_sign_count
+    }

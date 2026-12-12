@@ -476,3 +476,135 @@
   color: #b45309;
 }
 
+/* ========================================================
+ * WINDOWS HELLO & HARDWARE VERIFICATION STYLES
+ * ======================================================== */
+.windows-hello-card {
+  background: #ffffff;
+  border: 1.5px solid #0284c7;
+  border-radius: 10px;
+  padding: 16px;
+  margin: 14px 0 10px 0;
+  box-shadow: 0 4px 6px -1px rgba(2, 132, 199, 0.1);
+  text-align: left;
+}
+
+.wh-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.wh-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wh-badge {
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wh-badge-fido {
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid #a7f3d0;
+}
+
+.wh-status {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.status-enrolled {
+  color: #15803d;
+}
+
+.status-new {
+  color: #d97706;
+}
+
+.wh-desc {
+  font-size: 0.85rem;
+  color: #334155;
+  line-height: 1.35;
+  margin: 0 0 14px 0;
+}
+
+.btn-windows-hello {
+  width: 100%;
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 18px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+  transition: all 0.2s ease-in-out;
+}
+
+.btn-windows-hello:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0369a1 0%, #075985 100%);
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
+  transform: translateY(-1px);
+}
+
+.btn-windows-hello:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.wh-btn-icon {
+  font-size: 1.25rem;
+}
+
+.manual-token-toggle {
+  margin: 10px 0 6px 0;
+  text-align: center;
+}
+
+.btn-toggle-manual {
+  background: transparent;
+  border: none;
+  color: #64748b;
+  font-size: 0.78rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  text-decoration: underline;
+  transition: color 0.2s;
+}
+
+.btn-toggle-manual:hover {
+  color: #334155;
+}
+
+.manual-token-section {
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 8px;
+}
+
+

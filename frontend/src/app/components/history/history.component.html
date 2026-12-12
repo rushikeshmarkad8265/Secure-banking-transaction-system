@@ -44,13 +44,17 @@
             <td>{{ tx.transaction_type }}</td>
             <td>{{ tx.location_city }}</td>
             <td><code class="dev-tag">{{ tx.device_identifier }}</code></td>
-            <td>{{ tx.risk_score }}</td>
             <td>
-              <span class="badge" [ngClass]="'badge-' + tx.risk_level.toLowerCase()">
+              <ng-container *ngIf="tx.is_sender !== false && tx.risk_score !== null; else hiddenReceiverCell">{{ tx.risk_score }}</ng-container>
+            </td>
+            <td>
+              <span *ngIf="tx.is_sender !== false && tx.risk_level; else hiddenReceiverCell" class="badge" [ngClass]="'badge-' + tx.risk_level.toLowerCase()">
                 {{ tx.risk_level }}
               </span>
             </td>
-            <td>{{ tx.auth_method }}</td>
+            <td>
+              <ng-container *ngIf="tx.is_sender !== false && tx.auth_method; else hiddenReceiverCell">{{ tx.auth_method }}</ng-container>
+            </td>
             <td>
               <span class="status-tag" [class.status-success]="tx.status === 'SUCCESS'" [class.status-rejected]="tx.status === 'REJECTED'">
                 {{ tx.status }}
@@ -59,6 +63,7 @@
           </tr>
         </tbody>
       </table>
+      <ng-template #hiddenReceiverCell><span class="muted-na">—</span></ng-template>
     </div>
   </div>
 </div>

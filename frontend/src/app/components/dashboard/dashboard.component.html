@@ -60,7 +60,7 @@
           <thead>
             <tr>
               <th>Date</th>
-              <th>To Account</th>
+              <th>Account</th>
               <th>Amount</th>
               <th>Type</th>
               <th>Risk Score</th>
@@ -72,16 +72,23 @@
           <tbody>
             <tr *ngFor="let tx of dashboardData.recent_transactions">
               <td>{{ tx.created_at }}</td>
-              <td>•••• {{ tx.receiver_account.slice(-4) }}</td>
+              <td>
+                <span *ngIf="tx.is_sender !== false">To •••• {{ tx.receiver_account.slice(-4) }}</span>
+                <span *ngIf="tx.is_sender === false">From •••• {{ tx.sender_account.slice(-4) }}</span>
+              </td>
               <td><strong>₹{{ tx.amount | number:'1.2-2' }}</strong></td>
               <td>{{ tx.transaction_type }}</td>
-              <td>{{ tx.risk_score }}</td>
               <td>
-                <span class="badge" [ngClass]="'badge-' + tx.risk_level.toLowerCase()">
+                <ng-container *ngIf="tx.is_sender !== false && tx.risk_score !== null; else hiddenReceiverCell">{{ tx.risk_score }}</ng-container>
+              </td>
+              <td>
+                <span *ngIf="tx.is_sender !== false && tx.risk_level; else hiddenReceiverCell" class="badge" [ngClass]="'badge-' + tx.risk_level.toLowerCase()">
                   {{ tx.risk_level }}
                 </span>
               </td>
-              <td>{{ tx.auth_method }}</td>
+              <td>
+                <ng-container *ngIf="tx.is_sender !== false && tx.auth_method; else hiddenReceiverCell">{{ tx.auth_method }}</ng-container>
+              </td>
               <td>
                 <span class="status-tag" [class.status-success]="tx.status === 'SUCCESS'" [class.status-rejected]="tx.status === 'REJECTED'">
                   {{ tx.status }}
@@ -90,12 +97,53 @@
             </tr>
           </tbody>
         </table>
+        <ng-template #hiddenReceiverCell><span class="muted-na">—</span></ng-template>
+      </div>
+    </div>
+  </div>
+
+  <!-- First-Time Lifetime Low-Risk Transaction PIN Setup Modal -->
+  <div *ngIf="showPinSetupModal" class="limit-modal-overlay">
+    <div class="limit-modal-card">
+      <div class="modal-icon-header">
+        <span class="shield-lg">🔑</span>
+        <h3>Set Your Transaction PIN</h3>
+        <p class="limit-subtitle">
+          Welcome! Please create a 4 to 6 digit Transaction PIN for authorizing future low-risk transfers. You only need to set this once—it will be securely saved for lifetime use.
+        </p>
+      </div>
+
+      <div class="limit-input-box">
+        <div class="pin-label-row">
+          <label>New Transaction PIN (4–6 Digits)</label>
+          <button type="button" class="btn-gen-pin" (click)="generateRandomPin()" [disabled]="isSavingPin || pinSetupSuccess">
+            🎲 Generate PIN
+          </button>
+        </div>
+        <input type="password" inputmode="numeric" [(ngModel)]="pinInput" maxlength="6" placeholder="Enter 4-6 digit PIN" [disabled]="isSavingPin || pinSetupSuccess">
+
+        <div *ngIf="generatedPinPreview" class="generated-pin-banner">
+          Generated PIN: <code>{{ generatedPinPreview }}</code> (Save this for future low-risk transfers)
+        </div>
+
+        <label style="margin-top: 14px;">Confirm Transaction PIN</label>
+        <input type="password" inputmode="numeric" [(ngModel)]="confirmPinInput" maxlength="6" placeholder="Re-enter Transaction PIN" [disabled]="isSavingPin || pinSetupSuccess">
+        <span class="helper-text">This PIN will be required to authorize low-risk transactions.</span>
+      </div>
+
+      <div *ngIf="pinSetupError" class="pin-error-msg">{{ pinSetupError }}</div>
+      <div *ngIf="pinSetupSuccess" class="pin-success-msg">✅ Transaction PIN saved for lifetime use!</div>
+
+      <div class="limit-modal-actions">
+        <button type="button" class="btn-save-limit" (click)="saveTransactionPin()" [disabled]="isSavingPin || pinSetupSuccess || !pinInput || !confirmPinInput">
+          {{ isSavingPin ? 'Saving PIN...' : 'Save Transaction PIN →' }}
+        </button>
       </div>
     </div>
   </div>
 
   <!-- First-Time Login / Security Onboarding Modal -->
-  <div *ngIf="showLimitModal" class="limit-modal-overlay">
+  <div *ngIf="showLimitModal && !showPinSetupModal" class="limit-modal-overlay">
     <div class="limit-modal-card">
 
       <!-- STEP 1: Set Daily Transfer Limit -->

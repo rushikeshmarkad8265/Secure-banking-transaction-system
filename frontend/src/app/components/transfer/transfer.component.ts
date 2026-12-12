@@ -42,6 +42,10 @@ export class TransferComponent implements OnInit {
   ngOnInit(): void {
     this.api.getDashboard().subscribe({
       next: (res) => {
+        if (res.needs_pin_setup) {
+          this.router.navigate(['/dashboard']);
+          return;
+        }
         this.accounts = res.accounts;
         if (this.accounts.length > 0) {
           this.selectedAccount = this.accounts[0].account_number;

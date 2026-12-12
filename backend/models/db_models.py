@@ -22,6 +22,7 @@ class User(db.Model):
     credentials = db.relationship("OnlineBankingCredential", backref="user", uselist=False, cascade="all, delete-orphan")
     accounts = db.relationship("Account", backref="user", cascade="all, delete-orphan")
     devices = db.relationship("Device", backref="user", cascade="all, delete-orphan")
+    webauthn_credentials = db.relationship("WebAuthnCredential", backref="user", cascade="all, delete-orphan")
 
 class OnlineBankingCredential(db.Model):
     __tablename__ = "online_banking_credentials"
@@ -30,6 +31,7 @@ class OnlineBankingCredential(db.Model):
     username = db.Column(db.String(50), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
     transaction_pin = db.Column(db.String(255), nullable=False)
+    is_pin_set = db.Column(db.Boolean, default=False)
     totp_secret = db.Column(db.String(64), nullable=False)
     hardware_token_id = db.Column(db.String(64), nullable=False)
     failed_attempts = db.Column(db.Integer, default=0)
@@ -113,4 +115,14 @@ class SecurityAlert(db.Model):
     alert_type = db.Column(db.String(50), nullable=False)
     severity = db.Column(db.String(20), nullable=False)
     description = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+class WebAuthnCredential(db.Model):
+    __tablename__ = "webauthn_credentials"
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.user_id"), nullable=False)
+    credential_id = db.Column(db.String(255), unique=True, nullable=False)
+    public_key = db.Column(db.Text, nullable=False)
+    sign_count = db.Column(db.Integer, default=0)
+    device_name = db.Column(db.String(100), default="Windows Hello Authenticator")
     created_at = db.Column(db.DateTime, default=datetime.utcnow)

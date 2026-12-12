@@ -74,4 +74,36 @@ export class ApiService {
   resendTransferOtp(transferToken: string): Observable<any> {
     return this.http.post(`${this.baseUrl}/banking/transfer/resend-otp`, { transfer_token: transferToken }, { headers: this.getHeaders() });
   }
+
+  getWebAuthnStatus(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/verification/webauthn/status`, { headers: this.getHeaders() });
+  }
+
+  getWebAuthnRegOptions(): Observable<any> {
+    return this.http.post(`${this.baseUrl}/verification/webauthn/register-options`, {}, { headers: this.getHeaders() });
+  }
+
+  verifyWebAuthnReg(credential: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/verification/webauthn/register-verify`, credential, { headers: this.getHeaders() });
+  }
+
+  getWebAuthnAuthOptions(): Observable<any> {
+    return this.http.post(`${this.baseUrl}/verification/webauthn/auth-options`, {}, { headers: this.getHeaders() });
+  }
+
+  verifyWebAuthnTransfer(payload: { transfer_token: string; credential: any }): Observable<any> {
+    return this.http.post(`${this.baseUrl}/verification/webauthn/verify-transfer`, payload, { headers: this.getHeaders() });
+  }
+
+  getPinStatus(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/verification/pin/status`, { headers: this.getHeaders() });
+  }
+
+  setupTransactionPin(payload: { pin: string; confirm_pin: string }): Observable<any> {
+    return this.http.post(`${this.baseUrl}/verification/pin/setup`, payload, { headers: this.getHeaders() });
+  }
+
+  pairHardwareToken(hardwareTokenId: string = 'HW-TOKEN-9081'): Observable<any> {
+    return this.http.post(`${this.baseUrl}/verification/hardware-token/pair`, { hardware_token_id: hardwareTokenId }, { headers: this.getHeaders() });
+  }
 }

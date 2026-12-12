@@ -28,6 +28,15 @@ export class DashboardComponent implements OnInit {
   customLimitInput: number | null = null;
   isSavingLimit = false;
 
+  // One-time Lifetime Low-Risk PIN Setup state
+  showPinSetupModal = false;
+  pinInput = '';
+  confirmPinInput = '';
+  isSavingPin = false;
+  pinSetupError = '';
+  pinSetupSuccess = false;
+  generatedPinPreview = '';
+
   onboardingStep = 1;
   deviceType: 'SMARTPHONE' | 'FEATURE_PHONE' = 'SMARTPHONE';
 
@@ -63,13 +72,65 @@ export class DashboardComponent implements OnInit {
         if (res.user?.phone) {
           this.phoneInput = res.user.phone;
         }
-        if (res.needs_limit_setup) {
+        if (res.needs_pin_setup) {
+          this.showPinSetupModal = true;
+          this.showLimitModal = false;
+        } else if (res.needs_limit_setup) {
           this.showLimitModal = true;
         }
       },
       error: (err) => {
         this.errorMessage = err.error?.error || 'Failed to load dashboard.';
         this.isLoading = false;
+      }
+    });
+  }
+
+  generateRandomPin(): void {
+    const randomPin = Math.floor(1000 + Math.random() * 9000).toString();
+    this.pinInput = randomPin;
+    this.confirmPinInput = randomPin;
+    this.generatedPinPreview = randomPin;
+    this.pinSetupError = '';
+  }
+
+  saveTransactionPin(): void {
+    const cleanPin = (this.pinInput || '').trim();
+    const cleanConfirm = (this.confirmPinInput || '').trim();
+    this.pinSetupError = '';
+
+    if (!/^\d{4,6}$/.test(cleanPin)) {
+      this.pinSetupError = 'Transaction PIN must be 4 to 6 numeric digits.';
+      return;
+    }
+    if (cleanPin !== cleanConfirm) {
+      this.pinSetupError = 'PIN and Confirm PIN do not match.';
+      return;
+    }
+
+    this.isSavingPin = true;
+    this.api.setupTransactionPin({ pin: cleanPin, confirm_pin: cleanConfirm }).subscribe({
+      next: () => {
+        this.isSavingPin = false;
+        this.pinSetupSuccess = true;
+        this.pinInput = '';
+        this.confirmPinInput = '';
+        this.generatedPinPreview = '';
+        if (this.dashboardData) {
+          this.dashboardData.needs_pin_setup = false;
+          this.dashboardData.is_pin_set = true;
+        }
+        setTimeout(() => {
+          this.showPinSetupModal = false;
+          this.pinSetupSuccess = false;
+          if (this.dashboardData?.needs_limit_setup) {
+            this.showLimitModal = true;
+          }
+        }, 1000);
+      },
+      error: (err) => {
+        this.isSavingPin = false;
+        this.pinSetupError = err.error?.error || 'Failed to save transaction PIN.';
       }
     });
   }

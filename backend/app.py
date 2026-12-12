@@ -47,6 +47,15 @@ def init_db():
     with app.app_context():
         try:
             db.create_all()
+            from sqlalchemy import text
+            col_check = db.session.execute(
+                text("SHOW COLUMNS FROM online_banking_credentials LIKE 'is_pin_set'")
+            ).fetchone()
+            if not col_check:
+                db.session.execute(
+                    text("ALTER TABLE online_banking_credentials ADD COLUMN is_pin_set BOOLEAN NOT NULL DEFAULT FALSE")
+                )
+                db.session.commit()
             if not User.query.first():
                 import subprocess
                 print("Database tables empty. Seeding initial data from CSV...")

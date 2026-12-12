@@ -624,3 +624,78 @@ th {
   color: #b45309;
 }
 
+.muted-na {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.pin-error-msg {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  margin-bottom: 14px;
+  text-align: left;
+}
+
+.pin-success-msg {
+  background: #f0fdf4;
+  color: #166534;
+  border: 1px solid #86efac;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.pin-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.pin-label-row label {
+  margin-bottom: 0;
+}
+
+.btn-gen-pin {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-gen-pin:hover:not(:disabled) {
+  background: #dbeafe;
+}
+
+.generated-pin-banner {
+  margin-top: 8px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+}
+
+.generated-pin-banner code {
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 2px;
+  background: #ffffff;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+
+

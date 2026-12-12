@@ -9,9 +9,11 @@ from decimal import Decimal
 from datetime import datetime, timedelta
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
-from models.db_models import db, User, Account, Device, Transaction, PendingTransfer, SecurityAlert
+from models.db_models import db, User, OnlineBankingCredential, Account, Device, Transaction, PendingTransfer, SecurityAlert
 from services.risk_service import evaluate_transaction_risk
 from services.sms_service import send_transaction_otp, send_phone_verification_otp
+from services.pin_manager import is_pin_configured
+from services.auth_service import get_current_credential
 
 banking_bp = Blueprint("banking_bp", __name__, url_prefix="/api/banking")
 
@@ -26,8 +28,10 @@ def get_dashboard():
     if not user:
         return jsonify({"error": "User not found"}), 404
 
+    cred = get_current_credential(user_id)
     accounts = Account.query.filter_by(user_id=user_id).all()
     account_numbers = [acc.account_number for acc in accounts]
+    account_set = set(account_numbers)
 
     recent_txs = Transaction.query.filter(
         (Transaction.sender_account.in_(account_numbers)) |
@@ -37,6 +41,7 @@ def get_dashboard():
     alerts = SecurityAlert.query.filter_by(user_id=user_id).order_by(SecurityAlert.created_at.desc()).limit(5).all()
 
     needs_limit_setup = any(not acc.is_limit_set for acc in accounts)
+    pin_configured = is_pin_configured(cred)
 
     return jsonify({
         "user": {
@@ -48,6 +53,8 @@ def get_dashboard():
             "home_longitude": float(user.home_longitude)
         },
         "needs_limit_setup": needs_limit_setup,
+        "needs_pin_setup": not pin_configured,
+        "is_pin_set": pin_configured,
         "accounts": [{
             "account_id": acc.account_id,
             "account_number": acc.account_number,
@@ -61,11 +68,13 @@ def get_dashboard():
             "transaction_id": tx.transaction_id,
             "sender_account": tx.sender_account,
             "receiver_account": tx.receiver_account,
+            "is_sender": (tx.sender_account in account_set),
+            "direction": "SENT" if (tx.sender_account in account_set) else "RECEIVED",
             "amount": float(tx.amount),
             "transaction_type": tx.transaction_type,
-            "risk_score": float(tx.risk_score),
-            "risk_level": tx.risk_level,
-            "auth_method": tx.auth_method,
+            "risk_score": float(tx.risk_score) if (tx.sender_account in account_set) else None,
+            "risk_level": tx.risk_level if (tx.sender_account in account_set) else None,
+            "auth_method": tx.auth_method if (tx.sender_account in account_set) else None,
             "status": tx.transaction_status,
             "created_at": tx.created_at.strftime("%Y-%m-%d %H:%M:%S")
         } for tx in recent_txs],
@@ -261,6 +270,10 @@ def initiate_transfer():
         otp_expires_at=datetime.utcnow() + timedelta(minutes=5),
         status="PENDING"
     )
+    cred = get_current_credential(user_id)
+    if cred and (cred.failed_attempts or 0) > 0:
+        cred.failed_attempts = 0
+
     db.session.add(pending)
     db.session.commit()
 
@@ -274,6 +287,7 @@ def initiate_transfer():
         "receiver_account": receiver_account,
         "registered_phone": user.phone,
         "masked_phone": f"+91 {user.phone}",
+        "hardware_token_id": cred.hardware_token_id if cred else "HW-TOKEN-9081",
         "sms_status": sms_dispatch,
         "risk_details": risk_result,
         "required_auth_type": risk_result["required_auth_type"],
@@ -313,6 +327,7 @@ def list_transactions():
     user_id = int(get_jwt_identity())
     accounts = Account.query.filter_by(user_id=user_id).all()
     account_numbers = [acc.account_number for acc in accounts]
+    account_set = set(account_numbers)
 
     txs = Transaction.query.filter(
         (Transaction.sender_account.in_(account_numbers)) |
@@ -323,13 +338,15 @@ def list_transactions():
         "transaction_id": tx.transaction_id,
         "sender_account": tx.sender_account,
         "receiver_account": tx.receiver_account,
+        "is_sender": (tx.sender_account in account_set),
+        "direction": "SENT" if (tx.sender_account in account_set) else "RECEIVED",
         "amount": float(tx.amount),
         "transaction_type": tx.transaction_type,
         "location_city": tx.location_city,
         "device_identifier": tx.device_identifier,
-        "risk_score": float(tx.risk_score),
-        "risk_level": tx.risk_level,
-        "auth_method": tx.auth_method,
+        "risk_score": float(tx.risk_score) if (tx.sender_account in account_set) else None,
+        "risk_level": tx.risk_level if (tx.sender_account in account_set) else None,
+        "auth_method": tx.auth_method if (tx.sender_account in account_set) else None,
         "status": tx.transaction_status,
         "created_at": tx.created_at.strftime("%Y-%m-%d %H:%M:%S")
     } for tx in txs])
